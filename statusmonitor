@@ -56,7 +56,7 @@ def read_config(configfile):
 
 def sendmail(config, to_list, subject, content):
     message = email.message.EmailMessage()
-    message['Date'] = email.utils.format_datetime(datetime.datetime.now(datetime.UTC))
+    message['Date'] = email.utils.format_datetime(datetime.datetime.now(datetime.timezone.utc))
     message['From'] = config['main']['from']
     message['To'] = ', '.join(to_list)
     message['Subject'] = subject
@@ -145,7 +145,7 @@ def check_url(url, timeout_seconds):
         last_update = datetime.datetime.strptime(data_str+';Z', get_ok_response_format()+';%z')
     except Exception as e:
         return format_server_error(data, truncated)
-    diff = datetime.datetime.now(datetime.UTC) - last_update
+    diff = datetime.datetime.now(datetime.timezone.utc) - last_update
     diff_seconds = diff.total_seconds()
     if diff > get_max_past():
         return 'No status update for {diff_seconds:.0f} seconds: {data_str}'.format(**locals())
@@ -180,7 +180,7 @@ def check_site(config, site):
     sendmail(config, to_list=to_list, subject=subject, content=content)
 
 def write_statusfile(config):
-    status_bytes = datetime.datetime.now(datetime.UTC).strftime(get_ok_response_format()).encode('ascii')
+    status_bytes = datetime.datetime.now(datetime.timezone.utc).strftime(get_ok_response_format()).encode('ascii')
     statusdir = config['main']['statusdir']
     filepath = os.path.join(statusdir, 'status')
     filepath_tmp = os.path.join(statusdir, 'status.tmp')
