@@ -5,6 +5,7 @@ __copyright__ = 'Copyright (C) Volker Diels-Grabsch <v@njh.eu>'
 import configparser
 import datetime
 import email.message
+import email.utils
 import os
 import smtplib
 import stat
@@ -140,10 +141,10 @@ def check_url(url, timeout_seconds):
         return format_server_error(data, truncated)
     try:
         data_str = data.decode('ascii')
-        last_update = datetime.datetime.strptime(data_str, get_ok_response_format())
+        last_update = datetime.datetime.strptime(data_str+';Z', get_ok_response_format()+';%z')
     except Exception as e:
         return format_server_error(data, truncated)
-    diff = datetime.datetime.utcnow() - last_update
+    diff = datetime.datetime.now(datetime.UTC) - last_update
     diff_seconds = diff.total_seconds()
     if diff > get_max_past():
         return 'No status update for {diff_seconds:.0f} seconds: {data_str}'.format(**locals())
@@ -178,7 +179,7 @@ def check_site(config, site):
     sendmail(config, to_list=to_list, subject=subject, content=content)
 
 def write_statusfile(config):
-    status_bytes = datetime.datetime.utcnow().strftime(get_ok_response_format()).encode('ascii')
+    status_bytes = datetime.datetime.now(datetime.UTC).strftime(get_ok_response_format()).encode('ascii')
     statusdir = config['main']['statusdir']
     filepath = os.path.join(statusdir, 'status')
     filepath_tmp = os.path.join(statusdir, 'status.tmp')
