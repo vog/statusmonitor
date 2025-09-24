@@ -142,7 +142,7 @@ def check_url(url, timeout_seconds):
         return format_server_error(data, truncated)
     try:
         data_str = data.decode('ascii')
-        last_update = datetime.datetime.strptime(data_str+';Z', get_ok_response_format()+';%z')
+        last_update = datetime.datetime.strptime(data_str+';+0000', get_ok_response_format()+';%z')
     except Exception as e:
         return format_server_error(data, truncated)
     diff = datetime.datetime.now(datetime.timezone.utc) - last_update
