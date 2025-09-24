@@ -56,6 +56,7 @@ def read_config(configfile):
 
 def sendmail(config, to_list, subject, content):
     message = email.message.EmailMessage()
+    message['Date'] = email.utils.format_datetime(datetime.datetime.now(datetime.UTC))
     message['From'] = config['main']['from']
     message['To'] = ', '.join(to_list)
     message['Subject'] = subject
